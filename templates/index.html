@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Network Server｜HTTP 實驗室</title>
+<style>body{margin:10vh auto;padding:0 6%;max-width:780px;background:#101c2b;color:#ecf5ff;font:16px/1.7 system-ui}small,b{color:#68e2c5;letter-spacing:.12em}h1{font-size:clamp(30px,6vw,50px);margin:12px 0}section{background:#192b41;padding:5%;border-radius:18px}button,input{padding:12px;border:0;border-radius:7px;font:inherit;margin:5px 0}input{width:100%;box-sizing:border-box}button:hover{filter:brightness(1.12)}button{cursor:pointer;background:#68e2c5;color:#102138;font-weight:bold}button:last-of-type{background:#ffd498}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0d1724;padding:18px;border-radius:10px}</style>
+<small>NETWORK SERVER / 01</small>
+<h1>HTTP 通訊實驗室</h1>
+<p>用 GET 查詢狀態，或以 POST 傳送訊息，查看伺服器回傳的 JSON。</p>
+<section>
+<label for="msg">測試訊息</label>
+<input id="msg" maxlength="200" value="Hello, Render!">
+<button onclick="run('/api/status')">GET 狀態</button> <button onclick="run('/api/echo',true)">POST 回傳</button> <button onclick="run('/missing')">測試 404</button>
+<p>
+<b id="info">
+</b>
+</p>
+<pre id="out" aria-live="polite">
+</pre>
+</section>
+<p style="color:#acc2d9;font-size:14px">耗時包含網路傳輸、伺服器處理與瀏覽器讀取回應。請勿輸入個人資料。</p>
+<script>
+const info=document.getElementById('info'),out=document.getElementById('out'),msg=document.getElementById('msg');
+let latest=0;
+
+async function run(path,post=false){const id=++latest;const start=performance.now();info.textContent=(post?'POST ':'GET ')+path;out.textContent='等待回應…';try{const res=await fetch(path,post?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg.value})}:{cache:'no-store'});const data=await res.json();if(id!==latest)return;info.textContent+=' · HTTP '+res.status+' · '+Math.round(performance.now()-start)+' ms';out.textContent=JSON.stringify(data,null,2)}catch{if(id!==latest)return;out.textContent='無法讀取回應，請重試。'}}run('/api/status')</script>
+</html>
+</html>
